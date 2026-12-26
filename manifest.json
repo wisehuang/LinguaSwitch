@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "102",
   "name": "LinguaSwitch",
-  "version": "1.5",
+  "version": "1.6",
   "description": "Translate text into your chosen language with OpenAI models, from the popup or the right-click menu.",
   "permissions": [
     "storage",
