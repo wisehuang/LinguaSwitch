@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', function() {
   const loadingIndicator = document.getElementById('loadingIndicator');
   const openOptionsBtn = document.getElementById('openOptions');
   const copyBtn = document.getElementById('copyBtn');
+  const speakBtn = document.getElementById('speakBtn');
+  const speechError = document.getElementById('speechError');
   const targetLanguageSelect = document.getElementById('targetLanguage');
   const detectedLanguage = document.getElementById('detectedLanguage');
   const clearBtn = document.getElementById('clearBtn');
@@ -21,11 +23,19 @@ document.addEventListener('DOMContentLoaded', function() {
     translateBtn.disabled = isLoading || !hasApiKey;
   }
 
-  // Ends the loading state and shows text; only real translations are copyable.
+  // Replaces the output; only real translations can be copied or read aloud.
+  function setOutput(text, isTranslation) {
+    stopSpeech();
+    outputText.textContent = text;
+    const hasTranslation = isTranslation && text.trim() !== '';
+    copyBtn.classList.toggle('visible', hasTranslation);
+    speakBtn.classList.toggle('visible', hasTranslation);
+  }
+
+  // Ends the loading state and shows text
   function showResult(text, isTranslation) {
     setLoading(false);
-    outputText.textContent = text;
-    copyBtn.classList.toggle('visible', isTranslation && text.trim() !== '');
+    setOutput(text, isTranslation);
   }
 
   function setDetectedLanguage(name) {
@@ -133,6 +143,26 @@ document.addEventListener('DOMContentLoaded', function() {
       });
   });
 
+  // Read the translation aloud; the same button stops it
+  const stopSpeech = createSpeechToggle({
+    button: speakBtn,
+    errorElement: speechError,
+    getRequest: async () => {
+      const text = outputText.textContent;
+      const { apiKey, speechModel, speechVoice } =
+        await chrome.storage.local.get(['apiKey', 'speechModel', 'speechVoice']);
+      if (!apiKey) {
+        throw new Error(NO_API_KEY_MESSAGE);
+      }
+      return {
+        text,
+        apiKey,
+        model: speechModel || LINGUASWITCH_DEFAULTS.speechModel,
+        voice: resolveSpeechVoice(speechVoice)
+      };
+    }
+  });
+
   clearBtn.addEventListener('click', function() {
     chrome.runtime.sendMessage({ type: 'cancel' }).catch(() => {});
     chrome.storage.local.remove(POPUP_STATE_KEYS);
@@ -152,8 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
 
-    outputText.textContent = '';
-    copyBtn.classList.remove('visible');
+    setOutput('', false);
     setLoading(true);
     detectLanguage(text);
 

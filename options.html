@@ -33,6 +33,25 @@
         <input type="text" id="model" aria-describedby="modelHelp" autocomplete="off" spellcheck="false">
       </div>
       <div class="setting-group">
+        <h2><label for="speechModel">Speech Model</label></h2>
+        <p id="speechModelHelp" class="description">Choose the OpenAI Realtime model used to read translations aloud.</p>
+        <input type="text" id="speechModel" aria-describedby="speechModelHelp" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="setting-group">
+        <h2><label for="speechVoice">Voice</label></h2>
+        <p id="speechVoiceHelp" class="description">Choose the voice used to read translations aloud. OpenAI recommends marin and cedar.</p>
+        <select id="speechVoice" aria-describedby="speechVoiceHelp"></select>
+        <div class="voice-test">
+          <label for="voiceSample">Sample text</label>
+          <textarea id="voiceSample" rows="2" aria-describedby="voiceSampleHelp">你好，這是語音測試。Hello, this is a voice test.</textarea>
+          <div class="voice-test-actions">
+            <p id="voiceSampleHelp" class="description">Plays with the settings above, even before you save. Uses your OpenAI API key.</p>
+            <button id="testVoiceBtn" class="output-btn visible">Test voice</button>
+          </div>
+          <p id="speechError" class="speech-error" role="alert"></p>
+        </div>
+      </div>
+      <div class="setting-group">
         <h2><label for="systemPrompt">System Prompt</label></h2>
         <p id="promptHelp" class="description">Customize the system prompt sent to the selected OpenAI model.</p>
         <textarea id="systemPrompt" placeholder="Enter your custom system prompt" aria-describedby="promptHelp"></textarea>
@@ -45,6 +64,7 @@
     <div id="statusMessage" class="status-message hidden" role="status"></div>
   </main>
   <script src="defaults.js"></script>
+  <script src="speech.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
